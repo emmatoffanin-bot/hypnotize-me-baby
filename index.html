@@ -1,0 +1,1180 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#dfff00">
+<title>Hypnotize Me Baby</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --fluo: #dfff00;
+  --vert: #39ff14;
+  --encre: #0d0d0d;
+  --os: #f7ece4;
+  --signal: #2b2bff;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  background: var(--encre);
+  color: var(--os);
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+button:focus-visible, input:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 3px;
+}
+
+/* =========================================================
+   SCÈNE AR (CAMÉRA + PROTHÈSES - INCHANGÉE)
+   ========================================================= */
+#stage {
+  position: fixed;
+  inset: 0;
+  transform: scaleX(-1);
+  background: #000;
+  touch-action: none;
+}
+
+#video, #gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#video {
+  object-fit: cover;
+}
+
+/* =========================================================
+   NOUVEL ÉCRAN D'ACCUEIL : HYPNOTIZE ME BABY
+   ========================================================= */
+#start {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: radial-gradient(circle at 50% 50%, #eaff38 0%, var(--fluo) 65%, #c8eb00 100%);
+  color: var(--encre);
+  overflow: hidden;
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.45s;
+}
+
+#start.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Grille technique subtile en arrière-plan */
+#start::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: 
+    linear-gradient(to right, rgba(13, 13, 13, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(13, 13, 13, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Canvas 3D de la tête flottante */
+#head-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  display: block;
+}
+
+/* Titre monumental en haut à gauche */
+.brand-header {
+  position: absolute;
+  top: max(22px, env(safe-area-inset-top));
+  left: max(24px, env(safe-area-inset-left));
+  z-index: 4;
+  pointer-events: none;
+  user-select: none;
+}
+
+.brand-header h1 {
+  font-weight: 800;
+  font-size: clamp(2.8rem, 8.5vw, 6.8rem);
+  line-height: 0.84;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  color: var(--encre);
+  font-variation-settings: "opsz" 96;
+}
+
+.brand-meta {
+  margin-top: 12px;
+  font-family: "Space Mono", monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--encre);
+  color: var(--fluo);
+  padding: 4px 10px;
+}
+
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--vert);
+  animation: blink 1.6s infinite ease-in-out;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.25; transform: scale(0.7); }
+}
+
+/* Boutons éparpillés graphiquement autour de la tête */
+#choices {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.choice {
+  pointer-events: auto;
+  position: absolute;
+  background: var(--encre);
+  color: var(--fluo);
+  padding: 14px 24px;
+  font-weight: 800;
+  font-size: clamp(1rem, 2.2vw, 1.45rem);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  border: 2px solid var(--encre);
+  box-shadow: 6px 6px 0px rgba(13, 13, 13, 0.22);
+  transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1), background 0.2s, color 0.2s, box-shadow 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.choice .code {
+  font-family: "Space Mono", monospace;
+  font-size: 0.7rem;
+  font-weight: 400;
+  opacity: 0.7;
+  border: 1px solid currentColor;
+  padding: 1px 5px;
+}
+
+.choice:hover {
+  background: var(--fluo);
+  color: var(--encre);
+  transform: translate(-3px, -3px) scale(1.04);
+  box-shadow: 9px 9px 0px var(--encre);
+}
+
+.choice:active {
+  transform: translate(2px, 2px) scale(0.98);
+  box-shadow: 2px 2px 0px var(--encre);
+}
+
+/* Placement asymétrique autour du visage (Desktop & Mobile) */
+.choice[data-m="earR"] {
+  top: 46%;
+  left: clamp(20px, 11vw, 16%);
+  transform: rotate(-3deg);
+}
+.choice[data-m="earR"]:hover { transform: rotate(-1deg) translate(-3px, -3px) scale(1.04); }
+
+.choice[data-m="earL"] {
+  top: 38%;
+  right: clamp(20px, 11vw, 16%);
+  transform: rotate(3deg);
+}
+.choice[data-m="earL"]:hover { transform: rotate(1deg) translate(-3px, -3px) scale(1.04); }
+
+.choice[data-m="nose"] {
+  bottom: clamp(44px, 11vh, 14%);
+  left: clamp(28px, 22vw, 28%);
+  transform: rotate(2deg);
+}
+.choice[data-m="nose"]:hover { transform: rotate(0deg) translate(-3px, -3px) scale(1.04); }
+
+.choice[data-m="eyes"] {
+  bottom: clamp(68px, 15vh, 19%);
+  right: clamp(28px, 21vw, 27%);
+  transform: rotate(-2.5deg);
+}
+.choice[data-m="eyes"]:hover { transform: rotate(0deg) translate(-3px, -3px) scale(1.04); }
+
+/* Adaptation mobile pour éviter tout chevauchement sur le visage */
+@media (max-width: 720px) {
+  .choice {
+    padding: 11px 15px;
+    font-size: 0.95rem;
+  }
+  .choice[data-m="earR"] { top: auto; bottom: 21%; left: 16px; }
+  .choice[data-m="earL"] { top: auto; bottom: 23%; right: 16px; }
+  .choice[data-m="nose"] { bottom: max(24px, env(safe-area-inset-bottom)); left: 22px; }
+  .choice[data-m="eyes"] { bottom: calc(max(24px, env(safe-area-inset-bottom)) + 10px); right: 22px; }
+}
+
+#err {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  background: #7a0016;
+  color: #fff;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: none;
+  white-space: nowrap;
+}
+#err:not(:empty) { display: block; }
+
+/* =========================================================
+   INTERFACE DES PAGES D'ACTION (INCHANGÉE)
+   ========================================================= */
+#change {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: 16px;
+  z-index: 5;
+  display: none;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(38, 17, 15, 0.62);
+  color: var(--os);
+  font-weight: 500;
+  font-size: 0.95rem;
+  backdrop-filter: blur(6px);
+}
+
+#loading {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(13, 13, 13, 0.85);
+  color: var(--fluo);
+  font-weight: 600;
+  font-size: 1.1rem;
+  letter-spacing: 0.02em;
+}
+
+#hud {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px max(20px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgba(38, 17, 15, 0.55));
+}
+
+#swatches {
+  display: flex;
+  gap: 10px;
+}
+
+.sw {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  box-shadow: 0 0 0 1px rgba(247, 236, 228, 0.55);
+}
+
+.sw[aria-pressed="true"] {
+  border-color: var(--os);
+  box-shadow: 0 0 0 3px var(--signal);
+}
+
+#shot {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--os);
+  border: 6px solid var(--encre);
+  box-shadow: 0 0 0 3px var(--os);
+}
+
+#shot:active {
+  transform: scale(0.92);
+}
+
+#gear {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(247, 236, 228, 0.16);
+  font-size: 1.2rem;
+}
+
+#flash {
+  position: fixed;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 8;
+  transition: opacity 0.35s;
+}
+
+#flash.on {
+  opacity: 0.85;
+  transition: none;
+}
+
+#panel {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(120px + env(safe-area-inset-bottom));
+  z-index: 6;
+  display: none;
+  background: rgba(38, 17, 15, 0.88);
+  border-radius: 20px;
+  padding: 16px 18px;
+  backdrop-filter: blur(10px);
+  max-width: 460px;
+  margin: 0 auto;
+  max-height: 52vh;
+  overflow: auto;
+}
+
+#panel label {
+  display: grid;
+  grid-template-columns: 96px 1fr 44px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  padding: 5px 0;
+}
+
+#panel output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+#panel input[type=range] {
+  width: 100%;
+  accent-color: var(--signal);
+}
+
+#panel .row {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+#panel .row button {
+  flex: 1;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(247, 236, 228, 0.14);
+  font-weight: 500;
+}
+</style>
+</head>
+<body>
+
+<!-- Scène AR (caméra + prothèses) -->
+<div id="stage">
+  <video id="video" playsinline muted autoplay></video>
+  <canvas id="gl"></canvas>
+</div>
+
+<!-- Écran d'accueil : Hypnotize Me Baby -->
+<section id="start">
+  <canvas id="head-canvas"></canvas>
+
+  <header class="brand-header">
+    <h1>Hypnotize<br>Me Baby</h1>
+    <div class="brand-meta">
+      <span class="pulse-dot"></span>
+      <span>SYS.OCULAR // SELECT MODULE</span>
+    </div>
+  </header>
+
+  <nav id="choices" aria-label="Sélection de la prothèse">
+    <button class="choice" type="button" data-m="earR">
+      <span class="code">01</span> Oreille droite
+    </button>
+    <button class="choice" type="button" data-m="earL">
+      <span class="code">02</span> Oreille gauche
+    </button>
+    <button class="choice" type="button" data-m="nose">
+      <span class="code">03</span> Nez
+    </button>
+    <button class="choice" type="button" data-m="eyes">
+      <span class="code">04</span> Yeux
+    </button>
+  </nav>
+
+  <p id="err" role="alert"></p>
+</section>
+
+<!-- Interface des pages d'action -->
+<button id="change" type="button">← Changer de prothèse</button>
+<div id="loading">Initialisation du suivi facial…</div>
+
+<div id="panel" aria-label="Réglages de la prothèse">
+  <label>Taille <input id="r-size" type="range" min="0.6" max="2.4" step="0.01" value="1.35"><output></output></label>
+  <label class="nose-only">Haut / bas <input id="r-up" type="range" min="-1" max="1.2" step="0.01" value="0.35"><output></output></label>
+  <label class="nose-only">Avant / arrière <input id="r-fwd" type="range" min="-1" max="1" step="0.01" value="0"><output></output></label>
+  <label class="nose-only">Pencher (X) <input id="r-rx" type="range" min="-90" max="90" step="1" value="0"><output></output></label>
+  <label class="nose-only">Tourner (Y) <input id="r-ry" type="range" min="-90" max="90" step="1" value="0"><output></output></label>
+  <label class="nose-only">Rouler (Z) <input id="r-rz" type="range" min="-90" max="90" step="1" value="0"><output></output></label>
+  <label class="nose-only">Joystick <input id="r-btn" type="range" min="0" max="1.6" step="0.05" value="1"><output></output></label>
+  <label>Lissage <input id="r-smooth" type="range" min="0.3" max="3" step="0.1" value="1"><output></output></label>
+  <div class="row"><button id="reset" type="button">Réinitialiser</button><button id="copy" type="button">Copier les réglages</button></div>
+</div>
+
+<div id="hud">
+  <div id="swatches" role="group" aria-label="Matière de la prothèse">
+    <button class="sw" data-c="#39ff14" data-e="0.4" style="background:#39ff14" aria-label="Vert fluo" aria-pressed="true"></button>
+    <button class="sw" data-c="#f3f1ec" data-e="0" style="background:#f3f1ec" aria-label="Blanc os" aria-pressed="false"></button>
+    <button class="sw" data-c="#e0242a" data-e="0" style="background:#e0242a" aria-label="Rouge clown" aria-pressed="false"></button>
+    <button class="sw" data-c="#161416" data-e="0" style="background:#161416" aria-label="Noir mat" aria-pressed="false"></button>
+  </div>
+  <button id="shot" type="button" aria-label="Prendre une photo"></button>
+  <button id="gear" type="button" aria-label="Régler la prothèse">⚙</button>
+</div>
+<div id="flash"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script type="module">
+import {FaceLandmarker, FilesetResolver} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+
+const $ = s => document.querySelector(s);
+const video = $('#video'), glCanvas = $('#gl');
+
+/* =========================================================
+   1. TÊTE 3D INTERACTIVE SUR L'ÉCRAN D'ACCUEIL (STYLE JEU VIDÉO)
+   ========================================================= */
+const headCanvas = $('#head-canvas');
+const hRenderer = new THREE.WebGLRenderer({ canvas: headCanvas, alpha: true, antialias: true });
+hRenderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+hRenderer.setSize(innerWidth, innerHeight);
+
+const hScene = new THREE.Scene();
+const hCam = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 0.1, 100);
+hCam.position.set(0, 0.05, 6.2);
+
+// Éclairage studio dramatique
+hScene.add(new THREE.HemisphereLight(0xfff5eb, 0x3b2820, 0.85));
+const hKey = new THREE.DirectionalLight(0xffffff, 1.05);
+hKey.position.set(2.2, 3.2, 4.5);
+hScene.add(hKey);
+const hRim = new THREE.DirectionalLight(0xdfff00, 0.65);
+hRim.position.set(-3.5, -1.5, -2.5);
+hScene.add(hRim);
+
+// Génération de la texture faciale avec repères graphiques (inspirée de l'image 1)
+function createFaceTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 1024;
+  const ctx = c.getContext('2d');
+
+  // Teint de peau réaliste style 3D PS3/PC
+  const grad = ctx.createRadialGradient(512, 480, 60, 512, 512, 520);
+  grad.addColorStop(0, '#f2cbb6');
+  grad.addColorStop(0.55, '#dfa88e');
+  grad.addColorStop(1, '#b87c64');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1024, 1024);
+
+  // Ombres douces (pommettes, orbites, sous le nez)
+  const addShadow = (x, y, rx, ry, alpha) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(rx, ry);
+    const g = ctx.createRadialGradient(0, 0, 0.1, 0, 0, 1);
+    g.addColorStop(0, `rgba(95, 48, 36, ${alpha})`);
+    g.addColorStop(1, 'rgba(95, 48, 36, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, 1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  };
+  addShadow(415, 445, 58, 38, 0.35); // Orbite gauche
+  addShadow(609, 445, 58, 38, 0.35); // Orbite droite
+  addShadow(512, 575, 42, 24, 0.28); // Ombre nez
+  addShadow(512, 715, 50, 22, 0.22); // Creux menton
+
+  // Sourcils réalistes
+  ctx.strokeStyle = 'rgba(72, 44, 32, 0.72)';
+  ctx.lineWidth = 11;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(355, 405); ctx.quadraticCurveTo(415, 378, 468, 398);
+  ctx.moveTo(669, 405); ctx.quadraticCurveTo(609, 378, 556, 398);
+  ctx.stroke();
+
+  // Lèvres 3D
+  const lipGrad = ctx.createLinearGradient(0, 635, 0, 685);
+  lipGrad.addColorStop(0, '#c26b63');
+  lipGrad.addColorStop(0.45, '#d67e76');
+  lipGrad.addColorStop(1, '#a84f48');
+  ctx.fillStyle = lipGrad;
+  ctx.beginPath();
+  ctx.moveTo(445, 658);
+  ctx.quadraticCurveTo(485, 638, 512, 646);
+  ctx.quadraticCurveTo(539, 638, 579, 658);
+  ctx.quadraticCurveTo(512, 692, 445, 658);
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(65, 22, 20, 0.65)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(445, 658);
+  ctx.quadraticCurveTo(512, 666, 579, 658);
+  ctx.stroke();
+
+  // Lignes de cartographie et annotations typographiques (EP, NM, CV, Ma02, Se03...)
+  ctx.strokeStyle = 'rgba(15, 15, 15, 0.85)';
+  ctx.fillStyle = 'rgba(15, 15, 15, 0.9)';
+  ctx.lineWidth = 2.6;
+
+  // Axe vertical central & courbes anatomiques
+  ctx.beginPath();
+  ctx.moveTo(512, 120); ctx.lineTo(512, 880);
+  ctx.moveTo(455, 150); ctx.quadraticCurveTo(512, 460, 495, 790);
+  ctx.moveTo(645, 160); ctx.quadraticCurveTo(525, 450, 450, 560);
+  ctx.moveTo(310, 475); ctx.quadraticCurveTo(512, 450, 714, 475);
+  ctx.moveTo(555, 560); ctx.quadraticCurveTo(630, 620, 680, 730);
+  ctx.stroke();
+
+  // Repères carrés et points noirs
+  const markSquare = (x, y, s = 16) => ctx.strokeRect(x - s/2, y - s/2, s, s);
+  const markDot = (x, y, r = 6) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); };
+
+  markDot(485, 235, 7); markDot(496, 315, 6); markDot(502, 360, 6);
+  markSquare(410, 275); markSquare(445, 255); markSquare(405, 315);
+  markSquare(435, 355); markSquare(482, 425); markSquare(562, 385);
+  markSquare(420, 515); markSquare(435, 555); markSquare(432, 582);
+  markDot(522, 572, 7); markDot(592, 642, 6);
+
+  // Typographie serif & tech sur le visage
+  ctx.font = 'italic 34px Georgia, serif';
+  ctx.fillText('EP', 518, 245);
+  ctx.fillText('NM', 520, 312);
+  ctx.fillText('CV', 522, 372);
+  ctx.font = 'italic 24px Georgia, serif';
+  ctx.fillText('CN', 450, 442);
+  ctx.fillText('Oc01', 565, 420);
+
+  ctx.font = '20px "Space Mono", monospace';
+  ctx.fillText('Ma02', 392, 238);
+  ctx.fillText('Se03', 426, 318);
+  ctx.fillText('Ju02', 385, 365);
+  ctx.fillText('Se02', 435, 398);
+  ctx.fillText('Au02', 355, 522);
+  ctx.fillText('Ma03', 448, 535);
+  ctx.fillText('Ju03', 372, 565);
+  ctx.fillText('Jl03', 376, 598);
+  ctx.fillText('Ap03', 442, 628);
+  ctx.fillText('No02', 575, 695);
+  ctx.fillText('Oc03', 518, 755);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = 4;
+  return tex;
+}
+
+// Construction de la tête sculptée (géométrie déformée pour pommettes, nez, menton, orbites)
+const headGroup = new THREE.Group();
+hScene.add(headGroup);
+
+const headGeo = new THREE.SphereGeometry(1.35, 72, 72);
+const posAttr = headGeo.attributes.position;
+const v = new THREE.Vector3();
+
+for (let i = 0; i < posAttr.count; i++) {
+  v.fromBufferAttribute(posAttr, i);
+  // Allongement crânien et affinement de la mâchoire
+  v.y *= 1.28;
+  if (v.y < 0) {
+    const jawFactor = Math.min(1, Math.abs(v.y) / 1.7);
+    v.x *= 1 - jawFactor * 0.28;
+    v.z *= 1 - jawFactor * 0.16;
+  }
+  // Reliefs du visage (uniquement sur l'avant z > 0)
+  if (v.z > 0) {
+    // Arête et pointe du nez
+    const noseDist = Math.hypot(v.x * 2.4, (v.y + 0.08) * 1.6);
+    if (noseDist < 0.65) {
+      v.z += Math.cos((noseDist / 0.65) * Math.PI * 0.5) * 0.34;
+    }
+    // Arcades sourcilières
+    const browY = Math.exp(-Math.pow((v.y - 0.36) * 6, 2));
+    v.z += browY * 0.09;
+    // Creux des orbites oculaires
+    const eyeL = Math.hypot((v.x + 0.42) * 2.3, (v.y - 0.2) * 2.8);
+    const eyeR = Math.hypot((v.x - 0.42) * 2.3, (v.y - 0.2) * 2.8);
+    if (eyeL < 0.55) v.z -= Math.cos((eyeL / 0.55) * Math.PI * 0.5) * 0.16;
+    if (eyeR < 0.55) v.z -= Math.cos((eyeR / 0.55) * Math.PI * 0.5) * 0.16;
+    // Pommettes
+    const cheekL = Math.hypot((v.x + 0.62) * 1.8, (v.y + 0.08) * 1.8);
+    const cheekR = Math.hypot((v.x - 0.62) * 1.8, (v.y + 0.08) * 1.8);
+    if (cheekL < 0.7) v.z += Math.cos((cheekL / 0.7) * Math.PI * 0.5) * 0.11;
+    if (cheekR < 0.7) v.z += Math.cos((cheekR / 0.7) * Math.PI * 0.5) * 0.11;
+    // Lèvres légèrement avancées
+    const mouthDist = Math.hypot(v.x * 1.9, (v.y + 0.56) * 3.4);
+    if (mouthDist < 0.6) v.z += Math.cos((mouthDist / 0.6) * Math.PI * 0.5) * 0.12;
+  }
+  posAttr.setXYZ(i, v.x, v.y, v.z);
+}
+headGeo.computeVertexNormals();
+
+const headMat = new THREE.MeshStandardMaterial({
+  map: createFaceTexture(),
+  roughness: 0.48,
+  metalness: 0.04
+});
+const headMesh = new THREE.Mesh(headGeo, headMat);
+headGroup.add(headMesh);
+
+// Oreilles 3D stylisées sur les côtés de la tête
+const earGeo = new THREE.SphereGeometry(0.26, 24, 24);
+earGeo.scale(0.35, 1.15, 0.65);
+const earMeshL = new THREE.Mesh(earGeo, headMat);
+earMeshL.position.set(-1.26, 0.05, -0.05);
+earMeshL.rotation.z = 0.12;
+const earMeshR = new THREE.Mesh(earGeo, headMat);
+earMeshR.position.set(1.26, 0.05, -0.05);
+earMeshR.rotation.z = -0.12;
+headGroup.add(earMeshL, earMeshR);
+
+// Yeux réalistes hyper-expressifs qui suivent l'utilisateur
+function createEyeTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  // Sclérotique (blanc de l'oeil légèrement veiné)
+  ctx.fillStyle = '#f6f3ee';
+  ctx.fillRect(0, 0, 512, 512);
+  // Iris bleu-gris perçant au centre (u=0.5, v=0.5 -> orienté vers +Z avec rotation)
+  const cx = 256, cy = 256;
+  const irisGrad = ctx.createRadialGradient(cx, cy, 12, cx, cy, 66);
+  irisGrad.addColorStop(0, '#1e3547');
+  irisGrad.addColorStop(0.45, '#59829e');
+  irisGrad.addColorStop(0.85, '#89adc4');
+  irisGrad.addColorStop(1, '#1b2b38');
+  ctx.fillStyle = irisGrad;
+  ctx.beginPath(); ctx.arc(cx, cy, 66, 0, Math.PI * 2); ctx.fill();
+
+  // Fibres de l'iris
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  ctx.lineWidth = 1.5;
+  for (let a = 0; a < Math.PI * 2; a += 0.18) {
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * 24, cy + Math.sin(a) * 24);
+    ctx.lineTo(cx + Math.cos(a) * 62, cy + Math.sin(a) * 62);
+    ctx.stroke();
+  }
+
+  // Pupille noire profonde
+  ctx.fillStyle = '#050505';
+  ctx.beginPath(); ctx.arc(cx, cy, 26, 0, Math.PI * 2); ctx.fill();
+
+  // Reflet lumineux spéculaire
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(cx - 16, cy - 16, 9, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx + 14, cy + 12, 4, 0, Math.PI * 2); ctx.fill();
+
+  return new THREE.CanvasTexture(c);
+}
+
+const eyeTex = createEyeTexture();
+const eyeBallMat = new THREE.MeshStandardMaterial({ map: eyeTex, roughness: 0.12, metalness: 0.05 });
+const eyeBallGeo = new THREE.SphereGeometry(0.22, 32, 32);
+// Oriente le centre de la texture (u=0.5, v=0.5) vers +Z
+eyeBallGeo.rotateY(-Math.PI / 2);
+
+const leftEyePivot = new THREE.Group();
+leftEyePivot.position.set(-0.42, 0.21, 1.14);
+const leftEyeMesh = new THREE.Mesh(eyeBallGeo, eyeBallMat);
+leftEyePivot.add(leftEyeMesh);
+
+const rightEyePivot = new THREE.Group();
+rightEyePivot.position.set(0.42, 0.21, 1.14);
+const rightEyeMesh = new THREE.Mesh(eyeBallGeo, eyeBallMat);
+rightEyePivot.add(rightEyeMesh);
+
+headGroup.add(leftEyePivot, rightEyePivot);
+
+// Cible de regard (alimentée par la souris/tactile ET par le suivi caméra silencieux)
+const gazeTarget = { x: 0, y: 0 };
+const currentGaze = { x: 0, y: 0 };
+
+addEventListener('pointermove', e => {
+  if ($('#start').classList.contains('hidden')) return;
+  gazeTarget.x = ((e.clientX / innerWidth) - 0.5) * 2;
+  gazeTarget.y = -((e.clientY / innerHeight) - 0.5) * 2;
+});
+
+// Suivi facial silencieux dès l'arrivée si la caméra est déjà autorisée
+let silentTrackingActive = false;
+async function trySilentFaceTracking() {
+  if (!navigator.mediaDevices || !navigator.permissions) return;
+  try {
+    const perm = await navigator.permissions.query({ name: 'camera' });
+    if (perm.state === 'granted') {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 480 }, audio: false });
+      video.srcObject = stream;
+      await video.play();
+      if (!landmarker) await initLandmarker();
+      silentTrackingActive = true;
+    }
+  } catch (e) {
+    // Fallback transparent sur le suivi souris/tactile sans aucune alerte
+  }
+}
+trySilentFaceTracking();
+
+function animateHomeHead(now) {
+  requestAnimationFrame(animateHomeHead);
+  if ($('#start').classList.contains('hidden')) return;
+
+  // Détection silencieuse du visage de l'utilisateur en arrière-plan
+  if (silentTrackingActive && landmarker && video.readyState >= 2) {
+    const res = landmarker.detectForVideo(video, now);
+    const lm = res.faceLandmarks && res.faceLandmarks[0];
+    if (lm && lm[1]) {
+      // Miroir horizontal : si l'utilisateur va à droite de l'écran, la tête le suit
+      gazeTarget.x = (0.5 - lm[1].x) * 2.4;
+      gazeTarget.y = (0.5 - lm[1].y) * 2.4;
+    }
+  }
+
+  // Lissage organique du regard
+  currentGaze.x += (gazeTarget.x - currentGaze.x) * 0.1;
+  currentGaze.y += (gazeTarget.y - currentGaze.y) * 0.1;
+
+  // Lévitation subtile dans le vide
+  const floatY = Math.sin(now * 0.0018) * 0.08;
+  const floatZ = Math.cos(now * 0.0013) * 0.025;
+  headGroup.position.y = floatY;
+  headGroup.rotation.z = floatZ;
+
+  // La tête tourne légèrement vers l'utilisateur, mais les yeux tournent encore plus fort (effet perturbant)
+  headGroup.rotation.y = currentGaze.x * 0.34;
+  headGroup.rotation.x = -currentGaze.y * 0.24;
+
+  const eyeYaw = currentGaze.x * 0.52;
+  const eyePitch = -currentGaze.y * 0.42;
+  leftEyePivot.rotation.set(eyePitch, eyeYaw, 0);
+  rightEyePivot.rotation.set(eyePitch, eyeYaw, 0);
+
+  hRenderer.render(hScene, hCam);
+}
+requestAnimationFrame(animateHomeHead);
+
+/* =========================================================
+   2. LOGIQUE AR & PROTHÈSES (CONSERVÉE À L'IDENTIQUE)
+   ========================================================= */
+const POS_B64 = "__POS__";
+const IDX_B64 = "__IDX__";
+const decode = s => {
+  try {
+    const b = atob(s), u = new Uint8Array(b.length);
+    for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return u.buffer;
+  } catch (e) {
+    return new ArrayBuffer(0);
+  }
+};
+
+const renderer = new THREE.WebGLRenderer({canvas: glCanvas, alpha: true, antialias: true, preserveDrawingBuffer: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const cam = new THREE.OrthographicCamera(0, 1, 1, 0, 0.1, 6000);
+cam.position.z = 3000;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a6a5a, 0.95));
+const key = new THREE.DirectionalLight(0xffffff, 0.9); key.position.set(0.4, 0.8, 1); scene.add(key);
+const rim = new THREE.DirectionalLight(0xe6ffd9, 0.35); rim.position.set(-1, 0.2, -0.5); scene.add(rim);
+
+function resize() {
+  const W = innerWidth, H = innerHeight;
+  renderer.setSize(W, H, false);
+  cam.left = 0; cam.right = W; cam.top = H; cam.bottom = 0; cam.updateProjectionMatrix();
+
+  hRenderer.setSize(W, H);
+  hCam.aspect = W / H;
+  hCam.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+/* ---------- matériaux ---------- */
+const mat = new THREE.MeshStandardMaterial({color: 0x39ff14, emissive: 0x39ff14, emissiveIntensity: 0.4, roughness: 0.5, side: THREE.DoubleSide});
+const pinkMat = new THREE.MeshStandardMaterial({color: 0xff2d95, emissive: 0xff2d95, emissiveIntensity: 0.15, roughness: 0.25});
+const whiteMat = new THREE.MeshStandardMaterial({color: 0xffffff, roughness: 0.15});
+const blackMat = new THREE.MeshStandardMaterial({color: 0x050505, roughness: 0.2, side: THREE.DoubleSide});
+
+/* ---------- NEZ : STL + joystick articulé au bout ---------- */
+const posArr = new Float32Array(decode(POS_B64));
+const noseGeo = posArr.length > 0 ? new THREE.BufferGeometry() : new THREE.ConeGeometry(0.45, 1.1, 24);
+if (posArr.length > 0) {
+  noseGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+  noseGeo.setIndex(new THREE.BufferAttribute(new Uint16Array(decode(IDX_B64)), 1));
+  noseGeo.computeVertexNormals();
+} else {
+  noseGeo.rotateX(Math.PI / 2);
+}
+const noseMesh = new THREE.Mesh(noseGeo, mat);
+
+let tipV = new THREE.Vector3(0, -0.1, 0.55), zmax = -1e9;
+for (let i = 0; i < posArr.length; i += 3) if (posArr[i + 2] > zmax) { zmax = posArr[i + 2]; tipV.set(posArr[i], posArr[i + 1], posArr[i + 2]); }
+
+const steelMat = new THREE.MeshStandardMaterial({color: 0xd5d9dc, metalness: 0.65, roughness: 0.28});
+const button = new THREE.Group();
+const joyBase = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.05, 28), blackMat);
+joyBase.rotation.x = Math.PI / 2; joyBase.position.z = 0.025;
+const joyBoot = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.10, 0.04, 24), blackMat);
+joyBoot.rotation.x = Math.PI / 2; joyBoot.position.z = 0.06;
+
+const stickPivot = new THREE.Group(); stickPivot.position.z = 0.06;
+const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.032, 0.26, 16), steelMat);
+stick.rotation.x = Math.PI / 2; stick.position.z = 0.13;
+const knob = new THREE.Mesh(new THREE.SphereGeometry(0.105, 28, 20), pinkMat);
+knob.position.z = 0.28;
+const knobRing = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.012, 12, 24), whiteMat);
+knobRing.position.z = 0.29;
+
+stickPivot.add(stick, knob, knobRing);
+button.add(joyBase, joyBoot, stickPivot);
+noseMesh.add(button);
+const noseG = new THREE.Group(); noseG.add(noseMesh);
+
+/* ---------- OREILLES ---------- */
+const coneGeo = new THREE.ConeGeometry(0.5, 1.6, 32); coneGeo.translate(0, 0.8, 0);
+function earGroup(side) {
+  const g = new THREE.Group(), lean = new THREE.Group();
+  lean.rotation.z = -side * 0.5;
+  const outer = new THREE.Mesh(coneGeo, mat); outer.scale.set(1, 1, 0.28);
+  const inner = new THREE.Mesh(coneGeo, pinkMat); inner.scale.set(0.6, 0.7, 0.12); inner.position.set(0, 0.08, 0.11);
+  lean.add(outer, inner); g.add(lean); return g;
+}
+
+/* ---------- YEUX ---------- */
+function eyeGroup() {
+  const g = new THREE.Group();
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 24), whiteMat);
+  const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.2, 24, 16), blackMat);
+  pupil.position.z = 0.4; g.add(ball, pupil); g.userData.pupil = pupil; return g;
+}
+
+/* ---------- réglages ---------- */
+const DEF = {size: 1.35, up: 0.35, fwd: 0, rx: 0, ry: 0, rz: 0, btn: 1.0, smooth: 1};
+const S = {...DEF};
+const D2R = Math.PI / 180;
+function applySettings() {
+  noseMesh.rotation.set(S.rx * D2R, S.ry * D2R, S.rz * D2R);
+  button.visible = S.btn > 0.01;
+  button.scale.setScalar(Math.max(S.btn, 0.01));
+  button.position.set(tipV.x, tipV.y, tipV.z - 0.02);
+  for (const k in S) { const el = $('#r-' + k); el.value = S[k]; el.nextElementSibling.textContent = S[k]; }
+}
+for (const k in S) $('#r-' + k).addEventListener('input', e => { S[k] = +e.target.value; applySettings(); });
+$('#reset').onclick = () => { Object.assign(S, DEF); applySettings(); };
+$('#copy').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(S)); $('#copy').textContent = 'Copié'; setTimeout(() => $('#copy').textContent = 'Copier les réglages', 1200); } catch (e) { prompt('Réglages', JSON.stringify(S)); } };
+$('#gear').onclick = () => { const p = $('#panel'); p.style.display = p.style.display === 'block' ? 'none' : 'block'; };
+applySettings();
+
+document.querySelectorAll('.sw').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', 'false'));
+  b.setAttribute('aria-pressed', 'true');
+  mat.color.set(b.dataset.c); mat.emissive.set(b.dataset.c); mat.emissiveIntensity = +b.dataset.e;
+});
+
+/* ---------- filtre One Euro ---------- */
+const alphaOf = (cut, dt) => { const tau = 1 / (2 * Math.PI * cut); return 1 / (1 + tau / dt); };
+class OneEuro {
+  constructor(minCut, beta) { this.minCut = minCut; this.beta = beta; this.t = null; this.dx = 0; }
+  reset() { this.t = null; }
+  filter(x, t, k = 1) {
+    if (this.t === null) { this.x = x; this.dx = 0; this.t = t; return x; }
+    const dt = Math.max((t - this.t) / 1000, 1e-3);
+    this.dx += alphaOf(2.5, dt) * ((x - this.x) / dt - this.dx);
+    const cut = (this.minCut + this.beta * Math.abs(this.dx)) / k;
+    this.x += alphaOf(cut, dt) * (x - this.x);
+    this.t = t; return this.x;
+  }
+}
+let qf = null, qT = 0;
+function filterQuat(q, t, k) {
+  if (!qf) { qf = q.clone(); qT = t; return qf; }
+  if (qf.dot(q) < 0) { q.x = -q.x; q.y = -q.y; q.z = -q.z; q.w = -q.w; }
+  const dt = Math.max((t - qT) / 1000, 1e-3);
+  const speed = 2 * Math.acos(Math.min(1, Math.abs(qf.dot(q)))) / dt;
+  qf.slerp(q, alphaOf((4 + 2.5 * speed) / k, dt)); qT = t; return qf;
+}
+
+/* ---------- pièces et modes ---------- */
+const LEAD = 0.045;
+const makePart = g => { g.visible = false; scene.add(g); return {g, tp: new THREE.Vector3(), tw: 1, valid: false,
+  fx: new OneEuro(6, 0.12), fy: new OneEuro(6, 0.12), fw: new OneEuro(3, 0.03)}; };
+const nose = makePart(noseG);
+const earRight = makePart(earGroup(-1));
+const earLeft  = makePart(earGroup(1));
+const eyeL = makePart(eyeGroup()), eyeR = makePart(eyeGroup());
+
+const PARTS = {
+  nose: [nose],
+  eyes: [eyeL, eyeR],
+  earR: [earRight],
+  earL: [earLeft]
+};
+let mode = null;
+function resetFilters() { qf = null; for (const k in PARTS) PARTS[k].forEach(p => { p.fx.reset(); p.fy.reset(); p.fw.reset(); }); }
+function hideAll() { for (const k in PARTS) PARTS[k].forEach(p => { p.g.visible = false; p.valid = false; }); }
+function setMode(m) {
+  mode = m; hideAll(); resetFilters();
+  document.querySelectorAll('.nose-only').forEach(e => e.style.display = m === 'nose' ? '' : 'none');
+}
+
+/* ---------- interaction tactile/souris sur le joystick ---------- */
+const manualJoy = {active: false, startX: 0, startY: 0, rx: 0, ry: 0};
+const stageEl = $('#stage');
+stageEl.addEventListener('pointerdown', e => {
+  if (mode !== 'nose') return;
+  manualJoy.active = true;
+  manualJoy.startX = e.clientX;
+  manualJoy.startY = e.clientY;
+});
+addEventListener('pointermove', e => {
+  if (!manualJoy.active) return;
+  const maxTilt = 0.85;
+  const dx = -(e.clientX - manualJoy.startX) / 90;
+  const dy = (e.clientY - manualJoy.startY) / 90;
+  manualJoy.ry = Math.max(-maxTilt, Math.min(maxTilt, dx));
+  manualJoy.rx = Math.max(-maxTilt, Math.min(maxTilt, dy));
+});
+const releaseJoy = () => { manualJoy.active = false; manualJoy.rx = 0; manualJoy.ry = 0; };
+addEventListener('pointerup', releaseJoy);
+addEventListener('pointercancel', releaseJoy);
+
+/* ---------- suivi du visage (MediaPipe Face Landmarker) ---------- */
+const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
+const MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+let landmarker = null;
+async function initLandmarker() {
+  const fileset = await FilesetResolver.forVisionTasks(WASM);
+  const make = delegate => FaceLandmarker.createFromOptions(fileset, {
+    baseOptions: {modelAssetPath: MODEL, delegate},
+    runningMode: 'VIDEO', numFaces: 1, outputFacialTransformationMatrixes: true
+  });
+  try { landmarker = await make('GPU'); } catch (e) { landmarker = await make('CPU'); }
+}
+
+let miss = 0;
+function update(r, t) {
+  const lm = r.faceLandmarks && r.faceLandmarks[0];
+  const mx = r.facialTransformationMatrixes && r.facialTransformationMatrixes[0];
+  if (!mode) return;
+  if (!lm || !mx) { if (++miss > 6) { hideAll(); resetFilters(); } return; }
+  miss = 0;
+  const W = innerWidth, H = innerHeight, vw = video.videoWidth, vh = video.videoHeight;
+  const s = Math.max(W / vw, H / vh), ox = (W - vw * s) / 2, oy = (H - vh * s) / 2;
+  const Q = i => ({x: lm[i].x * vw * s + ox, y: H - (lm[i].y * vh * s + oy), z: lm[i].z * vw * s});
+  const d3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+  const mid = (a, b) => ({x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2});
+  const sf = S.size / 1.35;
+
+  const m = new THREE.Matrix4().fromArray(mx.data);
+  const p0 = new THREE.Vector3(), q0 = new THREE.Quaternion(), s0 = new THREE.Vector3();
+  m.decompose(p0, q0, s0);
+  const q = filterQuat(q0, t, S.smooth);
+
+  const place = (p, x, y, w, ox, oy, oz) => {
+    const px = p.fx.filter(x, t, S.smooth) + p.fx.dx * LEAD;
+    const py = p.fy.filter(y, t, S.smooth) + p.fy.dx * LEAD;
+    const ww = p.fw.filter(w, t, S.smooth);
+    const off = new THREE.Vector3(ox * ww, oy * ww, oz * ww).applyQuaternion(q);
+    p.tp.set(px + off.x, py + off.y, 0); p.tw = ww; p.valid = true; return p;
+  };
+
+  const face = d3(Q(234), Q(454));
+  if (mode === 'nose') {
+    const w = (0.5 * d3(Q(129), Q(358)) + 0.5 * 0.27 * face) * S.size;
+    const tip = Q(1); place(nose, tip.x, tip.y, w, 0, S.up, S.fwd);
+  } else if (mode === 'earR') {
+    const w = 0.375 * face * sf;
+    const a = Q(234);
+    place(earRight, a.x, a.y, w, -0.1, -0.05, -0.2);
+  } else if (mode === 'earL') {
+    const w = 0.375 * face * sf;
+    const a = Q(454);
+    place(earLeft, a.x, a.y, w, 0.1, -0.05, -0.2);
+  } else if (mode === 'eyes') {
+    const iris = lm.length > 468;
+    for (const [p, c, a, b] of [[eyeL, 468, 33, 133], [eyeR, 473, 362, 263]]) {
+      const e = iris ? Q(c) : mid(Q(a), Q(b));
+      place(p, e.x, e.y, 1.5 * d3(Q(a), Q(b)) * sf, 0, 0, 0.05);
+    }
+  }
+}
+
+const gDir = new THREE.Vector3(), invQ = new THREE.Quaternion();
+const joy = {ax: 0, ay: 0, vx: 0, vy: 0, prev: new THREE.Vector3(), has: false};
+const vel = new THREE.Vector3(), grav = new THREE.Vector3();
+function wobbleJoystick(dt) {
+  if (mode !== 'nose' || !nose.g.visible || !button.visible) { joy.has = false; return; }
+  const q = nose.g.quaternion; invQ.copy(q).invert();
+  if (joy.has && dt > 0) {
+    vel.copy(nose.g.position).sub(joy.prev).divideScalar(dt * Math.max(nose.g.scale.x, 1));
+    vel.z = 0; vel.applyQuaternion(invQ);
+  } else vel.set(0, 0, 0);
+  joy.prev.copy(nose.g.position); joy.has = true;
+  grav.set(0, -1, 0).applyQuaternion(invQ);
+  const c = 0.05, g = 0.3, lim = 0.9;
+  const tY = manualJoy.active ? manualJoy.ry : Math.max(-lim, Math.min(lim, -c * vel.x + g * grav.x));
+  const tX = manualJoy.active ? manualJoy.rx : Math.max(-lim, Math.min(lim, c * vel.y - g * grav.y));
+  for (let i = 0; i < 4; i++) {
+    const h = Math.min(dt, 0.05) / 4;
+    joy.vy += (-140 * (joy.ay - tY) - 7 * joy.vy) * h; joy.ay += joy.vy * h;
+    joy.vx += (-140 * (joy.ax - tX) - 7 * joy.vx) * h; joy.ax += joy.vx * h;
+  }
+  stickPivot.rotation.set(joy.ax, joy.ay, 0);
+}
+
+let lastT = -1, lastFrame = performance.now();
+function loop() {
+  requestAnimationFrame(loop);
+  const now = performance.now(), dt = Math.min((now - lastFrame) / 1000, 0.1); lastFrame = now;
+  if (!$('#start').classList.contains('hidden')) return;
+
+  if (landmarker && video.readyState >= 2 && video.currentTime !== lastT) {
+    lastT = video.currentTime;
+    update(landmarker.detectForVideo(video, now), now);
+  }
+  const k = 1 - Math.exp(-dt * 55);
+  for (const p of (PARTS[mode] || [])) {
+    if (!p.valid) continue;
+    if (!p.g.visible) { p.g.position.copy(p.tp); p.g.quaternion.copy(qf); p.g.scale.setScalar(p.tw); p.g.visible = true; }
+    else {
+      p.g.position.lerp(p.tp, k);
+      p.g.quaternion.slerp(qf, k);
+      p.g.scale.setScalar(p.g.scale.x + (p.tw - p.g.scale.x) * k);
+    }
+  }
+  if (mode === 'eyes') for (const p of PARTS.eyes) {
+    const pu = p.g.userData.pupil;
+    invQ.copy(p.g.quaternion).invert(); gDir.set(0, -1, 0).applyQuaternion(invQ);
+    const kk = 1 - Math.exp(-dt * 9), tx = gDir.x * 0.2, ty = gDir.y * 0.2;
+    pu.position.x += (tx - pu.position.x) * kk; pu.position.y += (ty - pu.position.y) * kk;
+    pu.position.z = Math.sqrt(Math.max(0.01, 0.16 - pu.position.x ** 2 - pu.position.y ** 2));
+  }
+  wobbleJoystick(dt);
+  renderer.render(scene, cam);
+}
+
+/* ---------- démarrage : choix de la prothèse, puis caméra ---------- */
+let running = false;
+async function startCamera() {
+  const err = $('#err'); err.textContent = '';
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    err.textContent = "Caméra indisponible. Ouvre ce lien dans Safari ou Chrome (HTTPS)."; return;
+  }
+  try {
+    if (!video.srcObject) {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {facingMode: 'user', width: {ideal: 1280}, height: {ideal: 720}, frameRate: {ideal: 60}},
+        audio: false
+      });
+      video.srcObject = stream;
+      await video.play();
+    }
+  } catch (e) {
+    err.textContent = "Caméra refusée. Autorise-la dans les réglages du navigateur."; return;
+  }
+
+  $('#start').classList.add('hidden');
+  if (!landmarker) {
+    $('#loading').style.display = 'flex';
+    try { await initLandmarker(); }
+    catch (e) { $('#loading').textContent = "Le suivi du visage n'a pas pu se charger. Vérifie ta connexion."; return; }
+    $('#loading').style.display = 'none';
+  }
+  $('#hud').style.display = 'flex';
+  $('#change').style.display = 'block';
+  if (!running) { running = true; loop(); }
+}
+
+document.querySelectorAll('.choice').forEach(b => b.onclick = () => {
+  setMode(b.dataset.m);
+  if (running) {
+    $('#start').classList.add('hidden');
+    $('#hud').style.display = 'flex';
+    $('#change').style.display = 'block';
+  } else {
+    startCamera();
+  }
+});
+
+$('#change').onclick = () => {
+  $('#panel').style.display = 'none';
+  $('#hud').style.display = 'none';
+  $('#change').style.display = 'none';
+  $('#start').classList.remove('hidden');
+};
+
+/* ---------- photo ---------- */
+$('#shot').onclick = () => {
+  const dpr = Math.min(devicePixelRatio, 2), W = innerWidth * dpr, H = innerHeight * dpr;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  x.translate(W, 0); x.scale(-1, 1);
+  const vw = video.videoWidth, vh = video.videoHeight, s = Math.max(W / vw, H / vh);
+  x.drawImage(video, (W - vw * s) / 2, (H - vh * s) / 2, vw * s, vh * s);
+  renderer.render(scene, cam);
+  x.drawImage(glCanvas, 0, 0, W, H);
+  const f = $('#flash'); f.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on')));
+  c.toBlob(async blob => {
+    const file = new File([blob], 'hypnotize-me-baby.png', {type: 'image/png'});
+    if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file]}); return; } catch (e) {} }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'hypnotize-me-baby.png'; a.click();
+  }, 'image/png');
+};
+</script>
+</body>
+</html>
